@@ -4,6 +4,8 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Properties;
 
@@ -22,11 +24,14 @@ public class LiferMapMain {
     public static void main(String[] args) throws IOException {
         List<Sighting> sightings = Main.calcSightings(OrnithoUrl.RARE_LIFERS_LAST_3_DAYS.getUrl(), Constants.SortBy.SPECIES);
         System.out.println("Lifer sightings: " + sightings.size());
+        sightings.forEach(System.out::println);
 
         ByteArrayOutputStream output = new ByteArrayOutputStream();
         new CoordinatesExporter().printCoordinates(new PrintParameters(sightings, false, output, null, true));
 
-        String mapUrl = new GpsVisualizerUploader().upload(output.toString(StandardCharsets.UTF_8));
+        String generatedAt = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"));
+        String mapUrl = new GpsVisualizerUploader().upload(output.toString(StandardCharsets.UTF_8),
+                "Lifer map generated: " + generatedAt);
         System.out.println("Map URL: " + mapUrl);
 
         if (!Constants.LIFER_MAP_UPDATE_URL.isEmpty() && !authToken().isEmpty()) {

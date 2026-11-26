@@ -23,18 +23,27 @@ public class GpsVisualizerUploader {
             + "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/132.0.0.0 Safari/537.36";
 
     public String upload(String gpsVisualizerTxt) throws IOException {
-        HttpClient client = HttpClientBuilder.create().build();
-        ClassicHttpRequest request = ClassicRequestBuilder.post(MAP_FORM_URL)
-                .setHeader("User-Agent", USER_AGENT)
-                .setEntity(MultipartEntityBuilder.create()
-                        .addTextBody("form", "google")
+        return upload(gpsVisualizerTxt, null);
+    }
+
+    public String upload(String gpsVisualizerTxt, String mapTitle) throws IOException {
+        MultipartEntityBuilder entityBuilder = MultipartEntityBuilder.create()
+                .addTextBody("form", "google")
                         .addTextBody("submitted", "1")
                         .addTextBody("width", "800")
                         .addTextBody("height", "600")
                         .addTextBody("bg_map", "google")
                         .addTextBody("force_type", "waypoints")
-                        .addTextBody("data", gpsVisualizerTxt, ContentType.TEXT_PLAIN.withCharset(StandardCharsets.UTF_8))
-                        .build())
+                .addTextBody("data", gpsVisualizerTxt, ContentType.TEXT_PLAIN.withCharset(StandardCharsets.UTF_8));
+        if (mapTitle != null) {
+            entityBuilder.addTextBody("drawing_title", mapTitle);
+            entityBuilder.addTextBody("legend_html", mapTitle);
+            entityBuilder.addTextBody("legend_placement", "top_right");
+        }
+        HttpClient client = HttpClientBuilder.create().build();
+        ClassicHttpRequest request = ClassicRequestBuilder.post(MAP_FORM_URL)
+                .setHeader("User-Agent", USER_AGENT)
+                .setEntity(entityBuilder.build())
                 .build();
 
         String response = client.execute(request,
