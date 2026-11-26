@@ -82,6 +82,7 @@ public class SightingFilter {
     private static boolean isWithCommonFilterPattern(String name) {
         return name.contains("unbestimmt")
             || name.endsWith(" sp.")
+            || name.contains("ssp.")
             || name.contains(" / ")
             || name.contains("- / ")
             || name.contains("_oder_")
