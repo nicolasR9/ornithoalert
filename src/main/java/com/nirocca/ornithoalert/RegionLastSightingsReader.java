@@ -92,6 +92,20 @@ public class RegionLastSightingsReader {
     
     private List<Sighting> readPage(String url) throws IOException {
         String dataJson = ornithoPageReader.getPageContent(url);
+        if (!dataJson.contains("\"opt_observers\"")) {
+            String cookieInfo;
+            java.util.function.Supplier<String> supplier = OrnithoPageReader.getCookieSupplier();
+            if (supplier == null) {
+                cookieInfo = "supplier=null";
+            } else {
+                String h = supplier.get();
+                cookieInfo = "supplier len=" + h.length() + " names=" +
+                    java.util.Arrays.stream(h.split(";")).map(s -> s.contains("=") ? s.substring(0, s.indexOf('=')).trim() : s).toList();
+            }
+            System.out.println("ORNITHO-DEBUG no observers on page; " + cookieInfo);
+            System.out.println("ORNITHO-DEBUG url=" + url);
+            System.out.println("ORNITHO-DEBUG body head=" + dataJson.substring(0, Math.min(200, dataJson.length())));
+        }
 
         return parseSightings(dataJson);
     }

@@ -47,6 +47,16 @@ public class MySightingsReader {
         return readSightings(url, this::extractBirdNames);
     }
 
+    /** All species sighted in the given calendar year (current year: up to today). */
+    public List<String> readMySightedSpeciesLatinForYear(int year) throws IOException {
+        LocalDate from = LocalDate.of(year, 1, 1);
+        LocalDate to = year == LocalDate.now().getYear() ? LocalDate.now() : from.withDayOfYear(from.lengthOfYear());
+        String url = MY_SIGHTINGS_URL_THIS_YEAR
+                .replaceAll("%%DATE_FROM%%", FORMATTER.format(from))
+                .replaceAll("%%DATE_TO%%", FORMATTER.format(to));
+        return readSightings(url, this::extractBirdNames);
+    }
+
 
     public List<String> readMySightedSpeciesLatin() throws IOException {
         return readSightings(MY_SIGHTINGS_URL, this::extractBirdNames);
@@ -58,15 +68,25 @@ public class MySightingsReader {
 
     private List<String> readSightings(String url, Function<String, List<String>> valueExtractor) throws IOException {
         final HttpGet request = new HttpGet(url);
-        String cookies = // from chrome devtools (network, export request as curl)
-                IOUtils.toString(MySightingsReader.class.getResourceAsStream("/cookies.txt"),
-                        StandardCharsets.UTF_8);
-        request.setHeader("Cookie", cookies);
+        request.setHeader("Cookie", resolveCookies()); // from chrome devtools (network, export request as curl) or injected supplier
 
         return client.execute(request, response -> {
             String html = EntityUtils.toString(response.getEntity(), StandardCharsets.UTF_8);
             return valueExtractor.apply(html);
         });
+    }
+
+    private static String resolveCookies() {
+        java.util.function.Supplier<String> supplier = OrnithoPageReader.getCookieSupplier();
+        if (supplier != null) {
+            return supplier.get();
+        }
+        try {
+            return IOUtils.toString(MySightingsReader.class.getResourceAsStream("/cookies.txt"),
+                    StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     List<String> extractBirdNames(String html) {

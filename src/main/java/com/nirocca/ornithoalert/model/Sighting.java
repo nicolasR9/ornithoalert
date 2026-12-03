@@ -10,6 +10,12 @@ public record Sighting(String date, String germanName, String latinName, int spe
 
     public static Sighting of(OrnithoData ornithoData) {
         Species speciesArray = ornithoData.getSpeciesArray();
+        if (ornithoData.getOptObservers() == null || ornithoData.getOptObservers().isEmpty()
+            || ornithoData.getOptObservers().get(0).getOptObserverInfo() == null
+            || ornithoData.getOptObservers().get(0).getOptObserverInfo().isEmpty()) {
+            throw new IllegalStateException("Sighting without observer info - probably not logged in: "
+                + speciesArray.getLatinName());
+        }
         long idSighting = ornithoData.getOptObservers().get(0).getOptObserverInfo().get(0).getIdSighting();
         Coordinates coords = new Coordinates(
             ornithoData.getLat(),

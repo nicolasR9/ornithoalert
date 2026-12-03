@@ -183,7 +183,6 @@ public class CreateAllDeFile {
         // WEISSBUERZELSEGLER: 3, 1/5 years
         // WUESTENGIMPEL: 1, 1/5 years
         // ZWERGDROSSEL: 1, 1/5 years
-        // ZWERGKANADAGANS: 1582, 5/5 years
         // ZWERGTRAPPE: 3, 2/5 years
 
 

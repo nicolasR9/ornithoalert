@@ -3,6 +3,7 @@ package com.nirocca.ornithoalert.statistics;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.text.DateFormat;
+import java.util.Arrays;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
@@ -34,8 +35,13 @@ public class StatisticsCalculator {
     }
 
     public static List<Sighting> readMySightings() throws IOException {
-        List<String> lines = IOUtils.readLines(
-                StatisticsCalculator.class.getResourceAsStream("/ornitho_export_meine.txt"), StandardCharsets.UTF_8);
+        return readMySightings(IOUtils.toString(
+                StatisticsCalculator.class.getResourceAsStream("/ornitho_export_meine.txt"), StandardCharsets.UTF_8));
+    }
+
+    // overload for callers that supply the export content directly (e.g. my-ornitho app)
+    public static List<Sighting> readMySightings(String exportText) {
+        List<String> lines = Arrays.asList(exportText.split("\\R"));
         DateFormat df = new SimpleDateFormat("dd.MM.yyyy");
         List<Sighting> allSightings = lines.subList(2, lines.size()).stream().map(line -> parseSighting(df, line))
             .collect(Collectors.toList());
